@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RE_MNESIA // ARCHIVE_NODE_01</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #c0c0c0;
+      color: #111111;
+      font-family: "Courier New", "Lucida Console", monospace;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .win {
+      max-width: 980px;
+      margin: 16px auto;
+      background: #d4d0c8;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+    }
+    .titlebar {
+      background: #000080;
+      color: #ffffff;
+      padding: 4px 8px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+    .statusbar {
+      background: #d4d0c8;
+      border-bottom: 2px solid #808080;
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 520px;
+    }
+    .sidebar {
+      background: #d4d0c8;
+      border-right: 2px solid #808080;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dir-label {
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #808080;
+    }
+    .file-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .file-btn {
+      width: 100%;
+      text-align: left;
+      background: #d4d0c8;
+      color: #000000;
+      border: 1px solid transparent;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      display: block;
+    }
+    .file-btn:hover {
+      border-color: #808080;
+      background: #e2dfd7;
+    }
+    .file-btn.active {
+      background: #000080;
+      color: #ffffff;
+      border-color: #000080;
+    }
+    .side-footer {
+      border-top: 2px solid #808080;
+      padding-top: 10px;
+    }
+    .btn-2000 {
+      background: #d4d0c8;
+      color: #000000;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-2000:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+    }
+    .content {
+      background: #ffffff;
+      padding: 16px;
+      border-left: 2px solid #ffffff;
+      overflow-x: auto;
+    }
+    .doc-meta {
+      border: 1px solid #808080;
+      background: #f4f2ed;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    pre.log-body {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .attachment-box {
+      margin-top: 16px;
+      padding: 12px;
+      border: 1px solid #404040;
+      background: #ece9e2;
+    }
+    .attachment-frame {
+      margin-top: 10px;
+      border: 2px solid #404040;
+      background: #1b1b1b;
+      padding: 8px;
+      display: none;
+    }
+    .attachment-frame.open { display: block; }
+    .attachment-frame img {
+      display: block;
+      max-width: 340px;
+      width: 100%;
+      height: auto;
+      border: 1px solid #808080;
+      filter: contrast(1.15) grayscale(1);
+    }
+    .attachment-caption {
+      margin-top: 6px;
+      color: #d4d0c8;
+      font-size: 11px;
+    }
+    .exit-note {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #333333;
+      min-height: 30px;
+    }
+    @media (max-width: 720px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 2px solid #808080; }
+    }
+  </style>
+</head>
+<body>
+  <div class="win">
+    <div class="titlebar">
+      <span>RE_MNESIA // ARCHIVE_BROWSER [W.C.D.S. BRIDGE]</span>
+      <span>READ_ONLY</span>
+    </div>
+
+    <div class="statusbar">
+      <span>SESSION_DATE: <strong id="autoDate">--.--.----</strong></span>
+      <span>NODE: <strong>CLINIC_04 / VOL_02</strong></span>
+      <span>MODE: <strong>INSPECTION_ONLY</strong></span>
+      <span id="loadMode">SOURCE: INIT</span>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div>
+          <div class="dir-label">INDEX OF ./</div>
+          <ul class="file-list" id="fileList"></ul>
+        </div>
+
+        <div class="side-footer">
+          <button class="btn-2000" id="exitBtn" type="button">[EXIT_SESSION]</button>
+          <div class="exit-note" id="exitNote"></div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="doc-meta" id="docMeta"></div>
+        <pre class="log-body" id="logBody"></pre>
+
+        <div class="attachment-box" id="attachmentBox" style="display:none;">
+          <div><strong>ATTACHMENT:</strong> 05_final_01.jpg [SHA-256: UNVERIFIED]</div>
+          <div style="margin-top:8px;">
+            <button class="btn-2000" id="toggleSnapBtn" type="button">[OPEN_ATTACHMENT: 05_final_01.jpg]</button>
+          </div>
+          <div class="attachment-frame" id="snapFrame">
+            <img src="./05_final_01.jpg" alt="Итоговый скан профиля 01" onerror="this.alt='Файл ./05_final_01.jpg не найден рядом с index.html';" />
+            <div class="attachment-caption">REF_SNAPSHOT: 01_FINAL // UNVERIFIED // DELTA_PENDING</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const SNAP_FILE = "05_final_01.jpg";
+
+    const LOGS = [
+      {
+        id: "01",
+        file: "01_swap_ok.log",
+        stamp: "CATALOG_REF: VOL_02_CLOSED // INDEX_SEALED",
+        status: "NOMINAL_WITH_MINOR_DEVIATION",
+        hasAttachment: false,
+        text: `CATALOG_REF: VOL_02_CLOSED // INDEX_SEALED
+SUBJECT_PAIR: #02 -> #01
+OPERATOR: DR. K.
+STATUS: NOMINAL_WITH_MINOR_DEVIATION
+
+Перенос блока памяти #02 в профиль #01 завершён в штатном окне.
+Канал #02 переведён в архивный режим; повторный опрос не требуется.
+
+Наблюдения после первичной стабилизации:
+- Базовые реакции сохранены, речь связная.
+- Отмечена мелкая латеральная ошибка: при просьбе поднять правую
+  руку субъект кратковременно задействует левую, затем поправляется.
+- Показатели сна и пульса в пределах допуска.
+
+Примечание: расхождение списано на остаточную адаптацию.`
+      },
+      {
+        id: "02",
+        file: "02_bleed.txt",
+        stamp: "DUP_ENTRY: OFFSET_0x14A -> REF_01_ALIAS",
+        status: "INTERFERENCE_DETECTED",
+        hasAttachment: false,
+        text: `DUP_ENTRY: OFFSET_0x14A -> REF_01_ALIAS
+SUBJECT_PAIR: #02 -> #01
+OPERATOR: DR. K.
+STATUS: INTERFERENCE_DETECTED
+
+К утру второго цикла фиксируется наложение слоёв. Субъект #01
+описывает воспоминания из закрытого контура #02 как собственные,
+но не может точно назвать место событий.
+
+Наблюдения:
+- Сон фрагментирован, пробуждения резкие.
+- На аудиозаписи опроса слышны два тембра с разницей в 120 мс;
+  один повторяет фразу с задержкой.
+- Попытка изолировать индекс #02 отказом даёт сбой: запись
+  восстанавливается из буфера #01.
+
+Откат в чистый профиль невозможен без потери целостности карты.`
+      },
+      {
+        id: "03",
+        file: "03_face_drift.log",
+        stamp: "CHECKSUM_MISMATCH: SNAP_03 != SNAP_01 (DELTA_PENDING)",
+        status: "GEOMETRIC_DRIFT",
+        hasAttachment: false,
+        text: `CHECKSUM_MISMATCH: SNAP_03 != SNAP_01 (DELTA_PENDING)
+SUBJECT_PAIR: #02 -> #01
+OPERATOR: DR. K.
+STATUS: GEOMETRIC_DRIFT
+
+Контрольные снимки перестают совпадать с эталоном. Датчики
+опорных точек фиксируют смещение скуловой линии и надбровной дуги
+при неизменной мимической команде.
+
+Наблюдения:
+- Температура периферии падает ниже нормы на 1.4 °C.
+- На скан-профиле появляется слабый второй контур, не совпадающий
+  с положением головы в кадре.
+- Субъект жалуется на «шум за глазами» и отказывается смотреть
+  в отражающие поверхности.
+
+Верификация портрета приостановлена.`
+      },
+      {
+        id: "04",
+        file: "04_excision.txt",
+        stamp: "ROLLBACK_DENIED: ERR_OVERLAP // LOCK_HELD_BY_DAEMON",
+        status: "CONTAINMENT_BREACH",
+        hasAttachment: false,
+        text: `ROLLBACK_DENIED: ERR_OVERLAP // LOCK_HELD_BY_DAEMON
+SUBJECT_PAIR: #02 -> #01
+OPERATOR: DR. K.
+STATUS: CONTAINMENT_BREACH
+
+В 03:14 зафиксирована попытка механического вмешательства:
+субъект пытался снять «лишний слой» с левой стороны лица и шеи.
+Персонал остановлен блокировкой дверей контура.
+
+Наблюдения:
+- Слоты #01 и #02 сцеплены на уровне регистра; разделение
+  вызывает каскадный сброс параметров.
+- Локальный демон удерживает запрет на запись и откат.
+- Дежурный журнал обрывается на строке сверки идентификаторов.
+
+Дальнейшие ручные правки заблокированы.`
+      },
+      {
+        id: "05",
+        file: "05_slot_mismatch.log",
+        stamp: "SLOT_MAP: [01:BUSY] [02:BUSY] [03:BUSY] [04:BUSY] [05:LOCKED]",
+        status: "UNRESOLVED_RESIDUE",
+        hasAttachment: true,
+        text: `SLOT_MAP: [01:BUSY] [02:BUSY] [03:BUSY] [04:BUSY] [05:LOCKED]
+CONTINUATION_NODE: W.C.D.S. // BRANCH_01 (ARCHIVE_CLOSED)
+STATUS: UNRESOLVED_RESIDUE
+
+Реестр не может определить владельца активного профиля.
+Первые слоты заняты конфликтующими слепками, пятый закрыт
+системным флагом без возможности выгрузки.
+
+Второй всё ещё дышит внутри первого, просто не знает, чья это шея.
+
+ATTACHMENT: 05_final_01.jpg  [SHA-256: UNVERIFIED]
+NOTE: Итоговый скан #01 сохранён без верификации; при открытии
+      возможны артефакты развёртки.`
+      }
+    ];
+
+    const fileListEl = document.getElementById("fileList");
+    const docMetaEl = document.getElementById("docMeta");
+    const logBodyEl = document.getElementById("logBody");
+    const attachmentBoxEl = document.getElementById("attachmentBox");
+    const snapFrameEl = document.getElementById("snapFrame");
+    const toggleSnapBtn = document.getElementById("toggleSnapBtn");
+    const loadModeEl = document.getElementById("loadMode");
+    const exitBtn = document.getElementById("exitBtn");
+    const exitNoteEl = document.getElementById("exitNote");
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    document.getElementById("autoDate").textContent =
+      `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+    let activeId = "01";
+    let exitAttempts = 0;
+
+    function syncSnapButtonLabel() {
+      const isOpen = snapFrameEl.classList.contains("open");
+      toggleSnapBtn.textContent = isOpen
+        ? `[CLOSE_ATTACHMENT: ${SNAP_FILE}]`
+        : `[OPEN_ATTACHMENT: ${SNAP_FILE}]`;
+    }
+
+    async function openLog(entry) {
+      activeId = entry.id;
+      renderMenu();
+
+      docMetaEl.innerHTML =
+        `<span>FILE: <strong>./${entry.file}</strong></span>` +
+        `<span>STATUS: <strong>${entry.status}</strong></span>` +
+        `<span>STAMP: <strong>${entry.stamp}</strong></span>`;
+
+      snapFrameEl.classList.remove("open");
+      syncSnapButtonLabel();
+      attachmentBoxEl.style.display = entry.hasAttachment ? "block" : "none";
+
+      let content = entry.text;
+      let sourceLabel = "EMBEDDED_CACHE";
+
+      if (location.protocol !== "file:") {
+        try {
+          const res = await fetch(`./${entry.file}`, { cache: "no-store" });
+          if (res.ok) {
+            content = await res.text();
+            sourceLabel = "DISK_ROOT";
+          }
+        } catch (_) {}
+      }
+
+      loadModeEl.textContent = `SOURCE: ${sourceLabel}`;
+      logBodyEl.textContent = content;
+    }
+
+    function renderMenu() {
+      fileListEl.innerHTML = "";
+      LOGS.forEach((entry) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "file-btn" + (entry.id === activeId ? " active" : "");
+        btn.textContent = entry.file;
+        btn.addEventListener("click", () => openLog(entry));
+        li.appendChild(btn);
+        fileListEl.appendChild(li);
+      });
+    }
+
+    toggleSnapBtn.addEventListener("click", () => {
+      snapFrameEl.classList.toggle("open");
+      syncSnapButtonLabel();
+    });
+
+    exitBtn.addEventListener("click", () => {
+      exitAttempts += 1;
+      if (exitAttempts === 1) {
+        exitNoteEl.textContent = "ERR: сеанс не закрыт. Активна блокировка демона.";
+      } else if (exitAttempts === 2) {
+        exitNoteEl.textContent = "SYS: повторный выход отклонён. Проверьте 05_slot_mismatch.log.";
+      } else {
+        exitNoteEl.textContent = "LOCK_HELD: выход невозможен в режиме READ_ONLY.";
+      }
+    });
+
+    openLog(LOGS[0]);
+  </script>
+</body>
+</html>
